@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kyuu — Player Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a1620;
+    --bg-soft:#0f1e2a;
+    --surface:#132734;
+    --surface-2:#1a3241;
+    --line:#2b4c5e;
+    --line-soft:#1e3543;
+    --cream:#eef6fa;
+    --muted:#8fa9b8;
+    --sky:#6fd0ea;
+    --sky-deep:#3a93b3;
+    --coffee-solid:#5fb8d6;
+    --gold:#e3b757;
+    --maroon:#c25b5f;
+    --radius:2px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    overflow-x:hidden;
+    background-image:
+      linear-gradient(var(--bg) 0%, var(--bg) 100%),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, #ffffff05 39px, #ffffff05 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, #ffffff05 39px, #ffffff05 40px);
+  }
+  ::selection{background:var(--sky);color:#0a1620;}
+  a{color:inherit;text-decoration:none;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .display{font-family:'Chakra Petch',sans-serif;}
+
+  /* ---------- utility ---------- */
+  .wrap{max-width:1080px;margin:0 auto;padding:0 28px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--sky);
+    display:flex;align-items:center;gap:10px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:22px;height:1px;background:var(--sky-deep);}
+  .section{padding:110px 0;position:relative;}
+  .section h2{
+    font-family:'Chakra Petch',sans-serif;
+    font-weight:700;
+    font-size:clamp(28px,4vw,42px);
+    letter-spacing:.01em;
+    margin-bottom:8px;
+  }
+  .section .lede{color:var(--muted);max-width:560px;font-size:15px;line-height:1.6;margin-bottom:56px;}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease, transform .7s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  /* corner-bracket card */
+  .hud-card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid var(--line-soft);
+    transition:transform .25s ease, box-shadow .25s ease;
+    transform-style:preserve-3d;
+    will-change:transform;
+  }
+  .hud-card::before,.hud-card::after{
+    content:'';position:absolute;width:14px;height:14px;
+    border-color:var(--sky);border-style:solid;
+    transition:border-color .25s;
+  }
+  .hud-card::before{top:-1px;left:-1px;border-width:2px 0 0 2px;}
+  .hud-card::after{bottom:-1px;right:-1px;border-width:0 2px 2px 0;}
+  .hud-card:hover{box-shadow:0 20px 40px -20px #6fd0ea33;}
+
+  /* ---------- nav ---------- */
+  header{
+    position:fixed;top:0;left:0;right:0;z-index:100;
+    background:#0a1620cc;backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  nav{
+    max-width:1080px;margin:0 auto;padding:16px 28px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .logo{font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:18px;letter-spacing:.03em;}
+  .logo span{color:var(--sky);}
+  .navlinks{display:flex;gap:28px;font-size:13px;font-family:'JetBrains Mono',monospace;letter-spacing:.03em;}
+  .navlinks a{color:var(--muted);transition:color .2s;position:relative;padding-bottom:3px;}
+  .navlinks a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--sky);transition:width .25s;}
+  .navlinks a:hover{color:var(--cream);}
+  .navlinks a:hover::after{width:100%;}
+  .lvl-badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    border:1px solid var(--sky-deep);color:var(--sky);
+    padding:4px 10px;letter-spacing:.05em;
+  }
+  @media(max-width:720px){.navlinks{display:none;}}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+    position:relative;padding-top:80px;overflow:hidden;
+  }
+  #particles{position:absolute;inset:0;z-index:0;pointer-events:none;}
+  .hero > .wrap{position:relative;z-index:1;}
+  .hero-tag-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px;}
+  .role-chip{
+    font-family:'JetBrains Mono',monospace;font-size:12px;
+    border:1px solid var(--line);padding:6px 12px;color:var(--muted);
+    background:var(--bg-soft);transition:border-color .2s,color .2s;
+  }
+  .role-chip:hover{border-color:var(--sky);color:var(--cream);}
+  .role-chip b{color:var(--sky);font-weight:600;}
+  h1.hero-title{
+    font-family:'Chakra Petch',sans-serif;font-weight:700;
+    font-size:clamp(52px,10vw,108px);line-height:.95;letter-spacing:-.01em;
+    margin-bottom:18px;
+  }
+  h1.hero-title .accent{
+    background:linear-gradient(90deg,var(--sky),var(--cream),var(--sky));
+    background-size:200% auto;
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:shimmer 5s linear infinite;
+  }
+  @keyframes shimmer{to{background-position:200% center;}}
+  .hero-sub{
+    font-size:clamp(15px,2vw,19px);color:var(--muted);max-width:560px;
+    margin-bottom:44px;line-height:1.65;
+  }
+  .hero-sub b{color:var(--cream);font-weight:600;}
+  .xp-block{max-width:460px;}
+  .xp-labels{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);margin-bottom:8px;}
+  .xp-labels b{color:var(--gold);}
+  .xp-bar-outer{height:10px;background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden;}
+  .xp-bar-inner{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,var(--sky-deep),var(--sky));
+    transition:width 1.6s cubic-bezier(.16,.8,.3,1);
+    position:relative;
+  }
+  .xp-bar-inner::after{
+    content:'';position:absolute;inset:0;
+    background:repeating-linear-gradient(115deg,#ffffff22 0 6px,transparent 6px 12px);
+  }
+  .xp-note{font-size:11.5px;color:var(--muted);margin-top:8px;font-family:'JetBrains Mono',monospace;}
+  .scroll-cue{
+    position:absolute;bottom:34px;left:28px;
+    font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);
+    display:flex;align-items:center;gap:8px;
+  }
+  .scroll-cue .line{width:1px;height:34px;background:linear-gradient(var(--sky),transparent);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+  /* ---------- about / inventory ---------- */
+  .about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start;}
+  @media(max-width:800px){.about-grid{grid-template-columns:1fr;}}
+  .bio p{color:var(--muted);line-height:1.85;font-size:15px;margin-bottom:16px;}
+  .bio p b{color:var(--cream);}
+  .inv-title{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.15em;color:var(--sky);margin-bottom:16px;text-transform:uppercase;}
+  .inventory{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .inv-slot{
+    aspect-ratio:1;background:var(--surface);border:1px solid var(--line-soft);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:8px;padding:10px;text-align:center;transition:border-color .25s, transform .25s;
+    cursor:default;
+  }
+  .inv-slot:hover{border-color:var(--sky);transform:translateY(-4px) scale(1.03);}
+  .inv-slot .ic{font-size:24px;transition:transform .3s;}
+  .inv-slot:hover .ic{transform:scale(1.2) rotate(-6deg);}
+  .inv-slot .lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);line-height:1.3;}
+
+  /* ---------- skills ---------- */
+  .skill-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;}
+  @media(max-width:800px){.skill-grid{grid-template-columns:1fr;gap:44px;}}
+  .skill-col h3{font-family:'Chakra Petch',sans-serif;font-size:15px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;margin-bottom:22px;}
+  .skill-row{margin-bottom:20px;}
+  .skill-top{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:7px;}
+  .skill-top .tag{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);border:1px solid var(--line);padding:1px 7px;}
+  .bar-outer{height:6px;background:var(--surface);border:1px solid var(--line-soft);}
+  .bar-inner{height:100%;width:0%;background:var(--coffee-solid);transition:width 1.3s cubic-bezier(.16,.8,.3,1);}
+  .bar-inner.leadership{background:var(--gold);}
+
+  /* ---------- achievements ---------- */
+  .quest-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
+  .quest-card{padding:24px 22px;background:var(--surface);}
+  .quest-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+  .quest-badge{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;color:var(--sky);border:1px solid var(--sky-deep);padding:3px 8px;}
+  .quest-card h4{font-family:'Chakra Petch',sans-serif;font-size:17px;margin-bottom:8px;}
+  .quest-card p{font-size:13px;color:var(--muted);line-height:1.6;}
+  .quest-card.locked{border:1px dashed var(--line);background:transparent;opacity:.75;}
+  .quest-card.locked .quest-badge{color:var(--muted);border-color:var(--line);}
+  .quest-card.locked h4{color:var(--muted);}
+  .quest-card.locked::before,.quest-card.locked::after{display:none;}
+
+  /* ---------- gaming ---------- */
+  .game-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:60px;}
+  @media(max-width:800px){.game-grid{grid-template-columns:1fr;}}
+  .game-card{padding:28px;background:var(--surface);}
+  .game-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
+  .game-name{font-family:'Chakra Petch',sans-serif;font-size:20px;}
+  .game-role{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--bg);background:var(--sky);padding:3px 9px;}
+  .game-role.alt{background:var(--maroon);color:var(--cream);}
+  .game-desc{font-size:13.5px;color:var(--muted);line-height:1.65;}
+  .role-pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+  .role-pill{font-family:'JetBrains Mono',monospace;font-size:10.5px;border:1px solid var(--line);padding:4px 9px;color:var(--muted);}
+
+  .radar-wrap{display:flex;gap:48px;align-items:center;flex-wrap:wrap;justify-content:center;}
+  .radar-legend{display:flex;flex-direction:column;gap:12px;min-width:200px;}
+  .radar-legend .li{display:flex;justify-content:space-between;font-size:13px;font-family:'JetBrains Mono',monospace;color:var(--muted);border-bottom:1px solid var(--line-soft);padding-bottom:8px;}
+  .radar-legend .li b{color:var(--cream);font-weight:600;}
+
+  /* ---------- case file (detective conan) ---------- */
+  .case-section{
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 20%, #6fd0ea0d 0%, transparent 40%),
+      var(--bg-soft);
+    border-top:1px solid var(--line-soft);
+    border-bottom:1px solid var(--line-soft);
+    cursor: crosshair;
+  }
+  .case-lens{
+    position:absolute;inset:0;pointer-events:none;
+    background: radial-gradient(circle 160px at var(--mx,50%) var(--my,50%), transparent 0%, transparent 55%, #0a1620cc 100%);
+    z-index:2;
+    opacity:0;transition:opacity .3s;
+  }
+  .case-section:hover .case-lens{opacity:1;}
+  .case-badge-row{display:flex;gap:10px;align-items:center;margin-bottom:8px;}
+  .stamp{
+    font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;
+    border:1.5px solid var(--maroon);color:var(--maroon);padding:3px 10px;
+    transform:rotate(-4deg);display:inline-block;
+  }
+  .case-intro{color:var(--muted);max-width:600px;font-size:15px;line-height:1.75;margin-bottom:50px;}
+  .case-intro b{color:var(--cream);}
+  .case-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;position:relative;z-index:1;}
+  @media(max-width:800px){.case-grid{grid-template-columns:1fr;}}
+  .case-card{
+    background:var(--surface);border:1px solid var(--line-soft);padding:30px;
+    position:relative;overflow:hidden;
+  }
+  .case-card .pin{
+    position:absolute;top:14px;right:16px;width:10px;height:10px;border-radius:50%;
+    background:var(--maroon);box-shadow:0 0 0 3px #c25b5f22;
+  }
+  .case-file-no{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--sky);letter-spacing:.1em;margin-bottom:10px;}
+  .case-card h4{font-family:'Chakra Petch',sans-serif;font-size:22px;margin-bottom:4px;}
+  .case-role{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-bottom:16px;display:block;}
+  .case-card p{font-size:13.5px;color:var(--muted);line-height:1.7;margin-bottom:14px;}
+  .case-tags{display:flex;gap:8px;flex-wrap:wrap;}
+  .case-tag{font-family:'JetBrains Mono',monospace;font-size:10px;border:1px solid var(--line);padding:3px 8px;color:var(--sky);}
+  .case-icon{width:38px;height:38px;margin-bottom:16px;color:var(--sky);}
+  .case-footer-note{
+    margin-top:36px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);
+    display:flex;align-items:center;gap:10px;
+  }
+  .case-footer-note .dotline{flex:1;height:1px;background:repeating-linear-gradient(90deg,var(--line) 0 6px, transparent 6px 12px);}
+
+  /* ---------- footer ---------- */
+  footer{padding:70px 0 44px;border-top:1px solid var(--line-soft);}
+  .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;}
+  .foot-title{font-family:'Chakra Petch',sans-serif;font-size:24px;}
+  .foot-note{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--muted);margin-top:6px;}
+  .foot-status{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--sky);display:flex;align-items:center;gap:8px;}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--sky);animation:pulse 2s infinite;}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">KYUU<span>.</span></div>
+    <div class="navlinks">
+      <a href="#tentang">Tentang</a>
+      <a href="#skill">Skill</a>
+      <a href="#pencapaian">Pencapaian</a>
+      <a href="#gaming">Gaming</a>
+      <a href="#casefile">Case File</a>
+      <a href="#kontak">Kontak</a>
+    </div>
+    <div class="lvl-badge">LVL 11 · RPL</div>
+  </nav>
+</header>
+
+<section class="hero wrap" id="heroSection">
+  <canvas id="particles"></canvas>
+  <div class="wrap">
+    <div class="hero-tag-row reveal in">
+      <div class="role-chip">Flex Player</div>
+      <div class="role-chip">Ex Ketua OSIS</div>
+    </div>
+    <h1 class="hero-title reveal in">HALO, SAYA<br><span class="accent">KYUU</span>.</h1>
+    <p class="hero-sub reveal in">
+      Siswa <b>Rekayasa Perangkat Lunak</b>, SMKN 1 — kelas 11.
+      Suka membaca, menulis, dan ngulik hal baru. Di luar kelas,
+      saya juga aktif di beberapa game kompetitif, dengan gaya main
+      yang bisa <b>fleksibel jadi apa saja</b> kalau tim butuh.
+    </p>
+    <div class="xp-block reveal in">
+      <div class="xp-labels"><span>PROGRESS SAAT INI</span><b>Kelas 11 → 12</b></div>
+      <div class="xp-bar-outer"><div class="xp-bar-inner" id="xpBar"></div></div>
+      <div class="xp-note">// halaman ini masih terus di-update seiring pencapaian baru</div>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="line"></div>SCROLL</div>
+</section>
+
+<section class="section wrap" id="tentang">
+  <div class="eyebrow">Tentang</div>
+  <h2>Di Luar Layar & Kelas</h2>
+  <p class="lede">Beberapa hal acak tentang saya — bukan pencapaian, cuma detail kecil yang bikin saya, ya, saya.</p>
+  <div class="about-grid">
+    <div class="bio reveal">
+      <p>Saya percaya <b>kepemimpinan</b> nggak cuma soal jabatan — sempat menjabat sebagai <b>Ketua OSIS</b>, dari situ saya belajar banyak soal mengambil keputusan, mendengarkan orang lain, dan tetap tenang saat semua terasa berantakan.</p>
+      <p>Di waktu luang, saya lebih sering pegang buku atau nulis sesuatu ketimbang scroll media sosial tanpa tujuan. Musik selalu jadi latar — entah lagi belajar, ngoding, atau push rank.</p>
+      <p>Saat ini sedang menggarap beberapa <b>personal project</b> dan <b>group project</b> yang belum bisa di-spill sekarang. Sabar ya, bakal nongol di sini kalau sudah waktunya.</p>
+    </div>
+    <div class="reveal">
+      <div class="inv-title">Inventory</div>
+      <div class="inventory">
+        <div class="inv-slot"><div class="ic">📖</div><div class="lbl">Membaca</div></div>
+        <div class="inv-slot"><div class="ic">✍️</div><div class="lbl">Menulis</div></div>
+        <div class="inv-slot"><div class="ic">🎧</div><div class="lbl">Dengerin Musik</div></div>
+        <div class="inv-slot"><div class="ic">🐛</div><div class="lbl">Benci Serangga</div></div>
+        <div class="inv-slot"><div class="ic">🍵</div><div class="lbl">Suka Matcha</div></div>
+        <div class="inv-slot"><div class="ic">☕</div><div class="lbl">Suka Kopi</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="skill">
+  <div class="eyebrow">Skill</div>
+  <h2>Stat Sheet</h2>
+  <p class="lede">Gabungan skill teknis yang baru dibangun dan soft skill yang sudah lebih matang lewat pengalaman organisasi & tim.</p>
+  <div class="skill-grid">
+    <div class="skill-col reveal">
+      <h3>Technical — Beginner Tier</h3>
+      <div class="skill-row"><div class="skill-top"><span>JavaScript</span><span class="tag">PEMULA</span></div><div class="bar-outer"><div class="bar-inner" data-pct="30"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>HTML</span><span class="tag">PEMULA</span></div><div class="bar-outer"><div class="bar-inner" data-pct="35"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>CSS</span><span class="tag">PEMULA</span></div><div class="bar-outer"><div class="bar-inner" data-pct="30"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>SQL</span><span class="tag">PEMULA</span></div><div class="bar-outer"><div class="bar-inner" data-pct="25"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>PHP</span><span class="tag">PEMULA</span></div><div class="bar-outer"><div class="bar-inner" data-pct="25"></div></div></div>
+    </div>
+    <div class="skill-col reveal">
+      <h3>Leadership & Teamwork</h3>
+      <div class="skill-row"><div class="skill-top"><span>Leadership</span><span class="tag">ADVANCED</span></div><div class="bar-outer"><div class="bar-inner leadership" data-pct="88"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>Team Management</span><span class="tag">MENENGAH</span></div><div class="bar-outer"><div class="bar-inner leadership" data-pct="62"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>Komunikasi</span><span class="tag">BAIK</span></div><div class="bar-outer"><div class="bar-inner leadership" data-pct="80"></div></div></div>
+      <div class="skill-row"><div class="skill-top"><span>Adaptabilitas</span><span class="tag">TINGGI</span></div><div class="bar-outer"><div class="bar-inner leadership" data-pct="85"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="pencapaian">
+  <div class="eyebrow">Pencapaian</div>
+  <h2>Quest Log</h2>
+  <p class="lede">Masih kelas 11 — jadi anggap ini log yang belum selesai. Beberapa entri masih terkunci, menunggu waktu yang tepat untuk di-spill.</p>
+  <div class="quest-grid">
+    <div class="quest-card hud-card reveal">
+      <div class="quest-top"><span class="quest-badge">SELESAI</span></div>
+      <h4>Olimpiade Matematika</h4>
+      <p>Mengikuti ajang olimpiade matematika, melatih ketelitian dan cara berpikir sistematis di bawah tekanan waktu.</p>
+    </div>
+    <div class="quest-card hud-card reveal">
+      <div class="quest-top"><span class="quest-badge">SELESAI</span></div>
+      <h4>Cerdas Cermat</h4>
+      <p>Ambil bagian dalam kompetisi cerdas cermat — mengasah kerja sama tim dan pengambilan keputusan cepat.</p>
+    </div>
+    <div class="quest-card hud-card reveal">
+      <div class="quest-top"><span class="quest-badge">SELESAI</span></div>
+      <h4>Ketua OSIS</h4>
+      <p>Dipercaya memimpin organisasi siswa — mengelola program kerja, koordinasi tim, dan pengambilan keputusan.</p>
+    </div>
+    <div class="quest-card locked reveal">
+      <div class="quest-top"><span class="quest-badge">🔒 TERKUNCI</span></div>
+      <h4>Personal Project</h4>
+      <p>Sedang dalam pengerjaan. Detail akan diungkap setelah rampung.</p>
+    </div>
+    <div class="quest-card locked reveal">
+      <div class="quest-top"><span class="quest-badge">🔒 TERKUNCI</span></div>
+      <h4>Group Project</h4>
+      <p>Kolaborasi tim sedang berjalan. Segera di-spill di sini.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap" id="gaming">
+  <div class="eyebrow">Gaming</div>
+  <h2>Player Profile</h2>
+  <p class="lede">Dua arena kompetitif utama saya, plus gambaran singkat gaya main yang saya bawa ke tim manapun.</p>
+
+  <div class="game-grid">
+    <div class="game-card hud-card reveal">
+      <div class="game-top"><span class="game-name">Mobile Legends</span><span class="game-role">Jungler / Goldlane</span></div>
+      <p class="game-desc">Role utama di jungle atau gold lane, dengan kemampuan membaca peta dan momentum permainan. Kalau tim butuh, saya bisa isi role lain — dari support hingga hard carry.</p>
+      <div class="role-pills"><span class="role-pill">Main Role</span><span class="role-pill">Flex Capable</span></div>
+    </div>
+    <div class="game-card hud-card reveal">
+      <div class="game-top"><span class="game-name">Valorant</span><span class="game-role alt">Flex</span></div>
+      <p class="game-desc">Nggak terpaku satu agent atau role — menyesuaikan komposisi tim dan kebutuhan match, dari peran support/side carry sampai hard carry.</p>
+      <div class="role-pills"><span class="role-pill">Adaptif</span><span class="role-pill">Team-First</span></div>
+    </div>
+  </div>
+
+  <div class="hud-card reveal" style="padding:36px;">
+    <div class="inv-title" style="margin-bottom:26px;">Playstyle Radar</div>
+    <div class="radar-wrap">
+      <svg id="radarChart" width="300" height="300" viewBox="0 0 300 300"></svg>
+      <div class="radar-legend">
+        <div class="li"><span>Adaptabilitas</span><b>90</b></div>
+        <div class="li"><span>Komunikasi</span><b>85</b></div>
+        <div class="li"><span>Kerja Sama Tim</span><b>90</b></div>
+        <div class="li"><span>Hard Carry</span><b>75</b></div>
+        <div class="li"><span>Support / Side Carry</span><b>80</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section case-section" id="casefile">
+  <div class="case-lens"></div>
+  <div class="wrap" style="position:relative;z-index:1;">
+    <div class="case-badge-row">
+      <div class="eyebrow" style="margin-bottom:0;">Detective Files</div>
+      <span class="stamp">FAVORITE</span>
+    </div>
+    <h2>Case File: Karakter Favorit</h2>
+    <p class="case-intro">
+      Di luar sekolah dan game, saya <b>fans berat Detective Conan</b> — serial yang bikin saya suka mikir runtut
+      dan memperhatikan detail kecil. Dua karakter yang paling saya suka: sang detektif SMA yang jago deduksi,
+      dan sahabat masa kecilnya yang jago karate. Arahkan kursor buat "menyelidiki" papan kasus ini.
+    </p>
+    <div class="case-grid">
+      <div class="case-card hud-card reveal">
+        <div class="pin"></div>
+        <svg class="case-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="20" cy="20" r="13"/>
+          <line x1="29" y1="29" x2="41" y2="41"/>
+        </svg>
+        <div class="case-file-no">CASE FILE // 001</div>
+        <h4>Shinichi Kudo</h4>
+        <span class="case-role">Detektif SMA — Deduksi Tajam</span>
+        <p>Karakter favorit saya karena caranya membaca petunjuk kecil yang orang lain lewatkan, lalu merangkainya jadi kesimpulan logis. Semangat "selalu cari kebenaran, sekecil apapun buktinya" ini yang bikin saya suka karakternya.</p>
+        <div class="case-tags"><span class="case-tag">Logic</span><span class="case-tag">Observasi</span><span class="case-tag">Pantang Menyerah</span></div>
+      </div>
+      <div class="case-card hud-card reveal">
+        <div class="pin"></div>
+        <svg class="case-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 6 L30 16 L24 14 L18 16 Z"/>
+          <path d="M14 20 C14 32 34 32 34 20"/>
+          <path d="M24 32 L24 42"/>
+        </svg>
+        <div class="case-file-no">CASE FILE // 002</div>
+        <h4>Ran Mouri</h4>
+        <span class="case-role">Ahli Karate — Setia & Tegas</span>
+        <p>Saya suka karakter Ran karena kombinasi kekuatan dan kepedulian yang jarang tampil bareng — dia jago bela diri, tapi juga jadi orang yang paling setia dan peka soal perasaan orang di sekitarnya.</p>
+        <div class="case-tags"><span class="case-tag">Karate</span><span class="case-tag">Loyal</span><span class="case-tag">Berani</span></div>
+      </div>
+    </div>
+    <div class="case-footer-note"><span>CASE STATUS: MASIH JADI FAVORIT</span><div class="dotline"></div><span>#DetectiveConanFan</span></div>
+  </div>
+</section>
+
+<footer class="wrap" id="kontak">
+  <div class="foot-row">
+    <div>
+      <div class="foot-title">Mau kolaborasi atau ngobrol?</div>
+      <div class="foot-note">// kontak akan ditambahkan menyusul — halaman ini sengaja masih dijaga privasinya</div>
+    </div>
+    <div class="foot-status"><span class="dot"></span>STATUS: MASIH BERKEMBANG</div>
+  </div>
+</footer>
+
+<script>
+  // reveal on scroll
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); } });
+  },{threshold:.15});
+  revealEls.forEach(el=>io.observe(el));
+
+  // xp bar
+  window.addEventListener('load',()=>{
+    setTimeout(()=>{ document.getElementById('xpBar').style.width = '58%'; }, 400);
+  });
+
+  // skill bars fill when visible
+  const bars = document.querySelectorAll('.bar-inner');
+  const barIo = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.style.width = e.target.dataset.pct + '%';
+      }
+    });
+  },{threshold:.4});
+  bars.forEach(b=>barIo.observe(b));
+
+  // radar chart
+  function drawRadar(){
+    const data = [90,85,90,75,80];
+    const svg = document.getElementById('radarChart');
+    const cx=150, cy=150, R=110, N=data.length;
+    const ns = 'http://www.w3.org/2000/svg';
+    const angle = i => (Math.PI*2*i/N) - Math.PI/2;
+    const pt = (i,r) => [cx + r*Math.cos(angle(i)), cy + r*Math.sin(angle(i))];
+
+    [0.2,0.4,0.6,0.8,1].forEach(f=>{
+      let pts='';
+      for(let i=0;i<N;i++){ const [x,y]=pt(i,R*f); pts += x+','+y+' '; }
+      const poly = document.createElementNS(ns,'polygon');
+      poly.setAttribute('points',pts.trim());
+      poly.setAttribute('fill','none');
+      poly.setAttribute('stroke','#2b4c5e');
+      poly.setAttribute('stroke-width','1');
+      svg.appendChild(poly);
+    });
+    for(let i=0;i<N;i++){
+      const [x,y] = pt(i,R);
+      const line = document.createElementNS(ns,'line');
+      line.setAttribute('x1',cx); line.setAttribute('y1',cy);
+      line.setAttribute('x2',x); line.setAttribute('y2',y);
+      line.setAttribute('stroke','#2b4c5e'); line.setAttribute('stroke-width','1');
+      svg.appendChild(line);
+    }
+    let dataPts='', targetPts='';
+    for(let i=0;i<N;i++){
+      const [cxp,cyp] = pt(i,0);
+      dataPts += cxp+','+cyp+' ';
+      const [x,y] = pt(i, R*(data[i]/100));
+      targetPts += x+','+y+' ';
+    }
+    const dataPoly = document.createElementNS(ns,'polygon');
+    dataPoly.setAttribute('points', dataPts.trim());
+    dataPoly.setAttribute('fill','#6fd0ea33');
+    dataPoly.setAttribute('stroke','#6fd0ea');
+    dataPoly.setAttribute('stroke-width','2');
+    dataPoly.style.transition = 'all 1.2s cubic-bezier(.16,.8,.3,1)';
+    svg.appendChild(dataPoly);
+
+    const dataObserver = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){ dataPoly.setAttribute('points', targetPts.trim()); }
+      });
+    },{threshold:.3});
+    dataObserver.observe(svg);
+
+    for(let i=0;i<N;i++){
+      const [x,y] = pt(i,R+22);
+      const text = document.createElementNS(ns,'text');
+      text.setAttribute('x',x); text.setAttribute('y',y);
+      text.setAttribute('fill','#8fa9b8');
+      text.setAttribute('font-size','9');
+      text.setAttribute('font-family','JetBrains Mono, monospace');
+      text.setAttribute('text-anchor','middle');
+      text.textContent = (i+1);
+      svg.appendChild(text);
+    }
+  }
+  drawRadar();
+
+  // case-file magnifying lens follow cursor
+  const caseSection = document.getElementById('casefile');
+  caseSection.addEventListener('mousemove',(e)=>{
+    const r = caseSection.getBoundingClientRect();
+    const mx = ((e.clientX - r.left)/r.width)*100;
+    const my = ((e.clientY - r.top)/r.height)*100;
+    caseSection.style.setProperty('--mx', mx+'%');
+    caseSection.style.setProperty('--my', my+'%');
+  });
+
+  // 3D tilt on hud-cards / game-card / quest-card
+  const tiltEls = document.querySelectorAll('.hud-card, .game-card, .quest-card, .case-card');
+  tiltEls.forEach(el=>{
+    el.addEventListener('mousemove',(e)=>{
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left)/r.width - 0.5;
+      const py = (e.clientY - r.top)/r.height - 0.5;
+      el.style.transform = `perspective(600px) rotateX(${(-py*5).toFixed(2)}deg) rotateY(${(px*5).toFixed(2)}deg) translateY(-2px)`;
+    });
+    el.addEventListener('mouseleave',()=>{ el.style.transform = 'perspective(600px) rotateX(0) rotateY(0)'; });
+  });
+
+  // hero particles
+  (function(){
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    const hero = document.getElementById('heroSection');
+    function resize(){ canvas.width = hero.offsetWidth; canvas.height = hero.offsetHeight; }
+    resize(); window.addEventListener('resize', resize);
+    const N = 60;
+    const stars = Array.from({length:N}, ()=>({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      r: Math.random()*1.6+0.4,
+      s: Math.random()*0.3+0.05,
+      o: Math.random()*0.5+0.2
+    }));
+    function tick(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#6fd0ea';
+      stars.forEach(p=>{
+        p.y -= p.s;
+        if(p.y < -5){ p.y = canvas.height+5; p.x = Math.random()*canvas.width; }
+        ctx.globalAlpha = p.o;
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
+
+</body>
+</html>
